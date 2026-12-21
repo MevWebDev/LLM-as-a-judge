@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this preprint or replication package, please cite it as below."
+title: "Where Do Frontier LLM Judges Fail and Disagree? An Empirical Audit of Generative Evaluators on RewardBench 2"
+type: software
+authors:
+  - family-names: "Grysiewicz"
+    given-names: "Szymon"
+    affiliation: "WSB Merito University, Gdańsk, Poland"
+date-released: "2026-12-21"
+version: "1.0.0"
+license: MIT
+repository-code: "https://github.com/MevWebDev/LLM-as-a-judge"
+keywords:
+  - "LLM-as-a-Judge"
+  - "RewardBench 2"
+  - "reward models"
+  - "inter-rater reliability"
+  - "verbosity bias"
+  - "evaluation"
