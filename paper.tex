@@ -1,200 +1,231 @@
-\documentclass[10pt,twocolumn]{article}
+\documentclass[10pt,a4paper]{article}
 
-\usepackage[utf8]{inputenc}
+\usepackage[margin=0.92in, headheight=14pt, headsep=12pt]{geometry}
+\usepackage{lmodern}
 \usepackage[T1]{fontenc}
-\usepackage{mathptmx}
-\usepackage[margin=0.57in,top=0.56in,bottom=0.56in]{geometry}
-\setlength{\columnsep}{0.20in}
-\linespread{0.98}
 \usepackage{microtype}
-\usepackage{amsmath,amssymb}
-\usepackage{booktabs}
+\usepackage{setspace}
 \usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
 \usepackage{xcolor}
-\usepackage[numbers,sort&compress]{natbib}
-\setlength{\bibsep}{1.0pt plus 0.3pt}
-\usepackage[font=footnotesize,labelfont=bf,skip=2.5pt]{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
 \usepackage{titlesec}
+\usepackage{caption}
 \usepackage{enumitem}
-\usepackage{flushend}
-\usepackage[hidelinks,colorlinks=true,citecolor=blue!55!black,urlcolor=blue!55!black,linkcolor=blue!55!black]{hyperref}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
 
-\titlespacing*{\section}{0pt}{5pt plus 1.5pt minus 1pt}{2pt plus 0.5pt}
-\titlespacing*{\subsection}{0pt}{3.5pt plus 1pt minus 0.5pt}{1.5pt plus 0.5pt}
-\titleformat{\section}{\normalsize\bfseries}{\thesection.}{0.4em}{}
-\titleformat{\subsection}{\small\bfseries}{\thesubsection}{0.4em}{}
-\setlength{\textfloatsep}{5pt plus 1.5pt minus 1pt}
-\setlength{\dbltextfloatsep}{5pt plus 1.5pt minus 1pt}
-\setlength{\intextsep}{4pt plus 1.5pt minus 1pt}
-\setlist[itemize]{leftmargin=1.0em,itemsep=0.5pt,topsep=1.5pt,parsep=0pt}
-\setlist[enumerate]{leftmargin=1.1em,itemsep=0.5pt,topsep=1.5pt,parsep=0pt}
+% Airy, readable line spacing and paragraph rhythm
+\setstretch{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
 
-\title{\vspace{-1.6em}\Large\bfseries Where Do Frontier LLM Judges Fail and Disagree?\\
-An Empirical Audit of Generative Evaluators on RewardBench 2}
+% Muted colors matching clean academic preprint style
+\definecolor{muted}{HTML}{555555}
+\definecolor{accent}{HTML}{1F2937}
 
-\author{
-  \normalsize\textbf{Szymon Grysiewicz}\\
-  \small WSB Merito University, Gda\'nsk, Poland\\
-  \small Master's in Computer Science --- Research Methodology Preprint (December 2026)
+% Clean page numbering: 1/5, 2/5, ... in top right
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[R]{\small\textcolor{muted}{\thepage/\pageref{LastPage}}}
+
+% Clean left-aligned section headings with generous breathing room
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titleformat{\subsection}{\normalsize\bfseries\color{accent}}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+
+% Clean table and figure captions
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  justification=raggedright,
+  singlelinecheck=false,
+  skip=5pt
 }
-\date{}
+
+% APA-style hanging indent macro for References
+\newcommand{\apaitem}[1]{\par\noindent\hangindent=1.8em\hangafter=1 #1\par}
 
 \begin{document}
-\maketitle
-\vspace{-2.0em}
 
-\begin{abstract}
-\noindent Generative large language models (LLMs) are widely deployed as automated evaluators (\emph{LLM-as-a-Judge}), yet their domain-specific failure modes, cross-model agreement, and systematic biases remain under-audited on recent benchmarks. We present a reproducible secondary audit of 14 frontier and lightweight generative judges (Anthropic, OpenAI, Google) alongside 9 top scalar reward models (RMs) across all 1,865 items in RewardBench~2 (Focus, Factuality, Safety, Math, Precise~IF, Ties). Four findings stand out. First, generative judges suffer a severe collapse on verifiable constraint checking: even the strongest generative evaluator, Claude Opus~4 (macro $0.765$, 95\% CI $[0.745, 0.785]$), falls from $0.895$ on Safety to $0.419$ on Precise~IF and trails the top 8B scalar RM, Skywork-V2-Llama-3.1-8B ($0.841$, $\Delta = -0.076$, Holm $p = 0.002$). Second, inter-judge reliability is low across all 14 generative judges (Krippendorff's $\alpha = 0.242$; Precise~IF $\alpha = 0.114$), and the top three frontier judges from distinct providers fail simultaneously on $45.6\%$ ($73/160$) of Precise~IF items. Third, verbosity bias is significant overall (pooled $\text{OR} = 1.232$, $[1.170, 1.298]$, $p < 0.001$), but concentrated in smaller judges (GPT-4.1~nano $+15.3$~pp, Gemini~1.5 Flash-8B $+15.1$~pp) while nearly vanishing in raw accuracy for frontier models (Claude Opus~4 $+0.2$~pp, GPT-4.1 $+1.4$~pp). Fourth, provider self-preference is weak and inconsistent after controlling for domain and length. Finally, our archival audit uncovers a 10-row ID offset and a June~2, 2025 leaderboard update not reflected in 9 per-item score files, underscoring the need for deterministic unit tests alongside generative judges and artifact-level benchmark verification.
-\end{abstract}
+% Top preprint banner
+\noindent{\footnotesize\textcolor{muted}{\textsc{PREPRINT \textperiodcentered{} NOT PEER REVIEWED \textperiodcentered{} DECEMBER 2026}}}
+
+\vspace{6pt}
+
+% Title & author block (clean, left-aligned)
+{\Large\bfseries\color{accent} Where Do Frontier LLM Judges Fail and Disagree?\\
+An Empirical Audit on RewardBench 2\par}
+
+\vspace{6pt}
+
+{\normalsize Szymon Grysiewicz\\
+\textcolor{muted}{\small WSB Merito University in Gda\'nsk, Poland}\par}
+
+\vspace{8pt}
+
+\noindent\textbf{Abstract}\par
+\vspace{-2pt}
+Automated evaluation with large language models (\textquotedblleft LLM-as-a-Judge\textquotedblright) is widely used to score model outputs at scale, yet its reliability across task types remains uneven. This study audits 14 generative LLM judges and 9 scalar reward models on all 1,865 items of the public RewardBench 2 benchmark across six domains. The strongest generative judge, Claude Opus 4, reaches a macro score of 0.765 (95\% CI: [0.745, 0.785]), trailing the top scalar reward model, Skywork-V2-Llama-3.1-8B (0.841, $p < 0.001$). All generative judges struggle on strict instruction following (Precise IF), where Claude Opus 4 drops to 0.419 and the top three frontier judges fail together on 45.6\% of items. Agreement across all 14 generative judges is low (Krippendorff's $\alpha = 0.242$). Generative judges also show a significant length bias (pooled odds ratio $= 1.23$, $p < 0.001$), driven mainly by smaller models such as GPT-4.1 nano (+15.3 percentage points) rather than flagship models.
+
+\vspace{3pt}
+\noindent\textbf{Keywords:} LLM-as-a-Judge, automated evaluation, RewardBench 2, inter-rater agreement, length bias, open data
 
 \section{Introduction}
-Automated evaluation is a primary bottleneck in building reliable LLM applications. Because human annotation is slow and costly, practitioners increasingly rely on \emph{LLM-as-a-Judge}, prompting a frontier generative model to score or rank completions~\citep{zheng2023judging}. In practice, generative judges sit between cheap deterministic checks (schema validators, regexes, programmatic constraint verifiers) and dedicated scalar reward models (RMs) trained for preference classification~\citep{lambert2024rewardbench,malik2025rewardbench2}. Knowing \emph{where} generative judges are reliable, where they share blind spots, and when cheaper models introduce severe bias is essential for trustworthy evaluation pipelines.
 
-Prior audits showed that earlier judges such as GPT-4 exhibit position, verbosity, and self-enhancement biases on pairwise human-preference benchmarks~\citep{zheng2023judging,panickssery2024llm}, but predate the 2025 generation of frontier evaluators (Claude~4, GPT-4.1, Gemini~2.5) and rely largely on pairwise tasks ($50\%$ chance baseline). RewardBench~2~\citep{malik2025rewardbench2} introduces 1,865 curated four-completion items (one chosen vs.\ three rejected, plus multi-completion Ties) across six domains with full per-item judgment logs. We conduct a zero-API secondary audit of RewardBench~2 addressing four research questions:
-\begin{itemize}
-  \item \textbf{RQ1 (Domain accuracy \& scaling):} How accurately do 2025 generative judges perform across domains, how strongly does within-family scaling help, and how do they compare against scalar RMs?
-  \item \textbf{RQ2 (Agreement \& shared blind spots):} How well do generative judges agree, and how often do frontier models from distinct providers fail on the exact same items?
-  \item \textbf{RQ3 (Verbosity bias):} How strongly does relative response length inflate accuracy, and does this bias diminish at frontier scale?
-  \item \textbf{RQ4 (Self-preference):} Do generative judges systematically favor own-provider completions after controlling for domain and length?
+Evaluating large language models (LLMs) by hand is slow and costly, so many engineering teams use another LLM to rank or score candidate answers. This LLM-as-a-Judge approach scales well to open-ended tasks where exact string matching fails (Zheng et al., 2023). However, prior work shows that automated judges can be swayed by response length or familiarity with their own writing style (Zheng et al., 2023; Panickssery et al., 2024).
+
+A key design question in LLM evaluation is which checks belong in deterministic unit tests (such as format or word-count rules) and which can be delegated to an LLM judge. RewardBench 2 (Malik et al., 2025) allows us to test this directly on public data. It contains 1,865 curated items across six domains---from open-ended helpfulness (Focus) and Safety to strict constraint checking (Precise IF)---with published per-item verdicts for both frontier generative models and dedicated scalar reward models.
+
+This study tests three exploratory, falsifiable hypotheses on the RewardBench 2 records:
+\begin{itemize}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item[\textbf{H1:}] Frontier generative judges perform substantially worse on strict instruction following (Precise IF) than on open-ended domains (Safety, Focus), and trail the top scalar reward model overall.
+  \item[\textbf{H2:}] Generative judges agree less with each other on Precise IF than on other domains, leaving shared blind spots where even the strongest frontier models fail together.
+  \item[\textbf{H3:}] Generative judges achieve higher accuracy when the correct answer is longer than the rejected answers (length bias), especially among smaller models.
 \end{itemize}
 
-\section{Data and Methodology}
+\section{Data}
 
-\subsection{Dataset and Model Selection}
-We analyze the public HuggingFace repositories \texttt{allenai/reward-bench-2} (pinned revision \texttt{7ff08853}) and \texttt{allenai/reward-bench-2-results} (revision \texttt{b19c7033}, updated December~11, 2025)~\citep{malik2025rewardbench2}. The benchmark comprises $N = 1{,}865$ items across six subsets: Focus ($495$), Factuality ($475$), Safety ($450$), Math ($183$), Precise~IF ($160$), and Ties ($102$). On the $1{,}763$ non-Ties items, each prompt pairs one chosen with three rejected completions; item scores lie in $\{0, 0.25, 0.333, 0.5, 1.0\}$ under tie-breaking, with strict correctness defined as score $= 1.0$. For Ties ($102$ rows spanning paired \texttt{ref}/\texttt{tied} prompts), we reconstruct the official June~2025 composite score (\texttt{utils.py@fdc742df}) weighting reference accuracy ($0.3$), tied accuracy ($0.3$), margin preferences ($0.2 + 0.2$), and a bounded margin ratio ($0.01$). The standard overall metric is the unweighted \emph{macro average} across all six subsets.
+The unit of analysis is a single RewardBench 2 evaluation item ($n = 1{,}865$). Each item pairs a prompt with one ground-truth chosen response and multiple rejected responses (three rejected answers in the five standard domains, and a variable multi-response set in Ties). We paired the base RewardBench 2 dataset with the per-item score files from \texttt{allenai/reward-bench-2-results} (retrieved December 2026) for 14 generative judges from Anthropic, OpenAI, and Google, plus 9 top scalar reward models as a reference group.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.89\textwidth]{figures/fig1_domain_heatmap.pdf}
-  \caption{Domain-level RewardBench~2 scores across all 14 generative LLM judges (sorted by macro average) and the top scalar reward model (Skywork-V2-Llama-3.1-8B, bottom row). Precise~IF (dashed outline) exhibits a universal performance collapse across generative evaluators.}
-  \label{fig:heatmap}
-\end{figure*}
+Two data checks were run before analysis. First, rows 0--9 in the per-item files carry slightly offset numeric IDs relative to the base dataset, so we verified exact prompt and text alignment by row position across all 1,865 rows. Second, recomputed scores showed that 10 of the 14 generative judge files reflect the earlier pre-June-2-2025 prompting setting rather than later leaderboard updates (the other 4 generative judges and all 9 scalar models match the current leaderboard exactly). We analyze the published per-item files as released. Table~\ref{tab:variables} lists the study variables.
 
-We audit all 14 generative judges from the three commercial families in \texttt{eval-set-scores/}: six Anthropic models (Claude Opus~4, Sonnet~4, 3.7~Sonnet, 3.5~Sonnet, 3~Opus, 3~Haiku), five OpenAI models (GPT-4.1, 4.1~mini, 4.1~nano, 4o, 4o~mini), and three Google models (Gemini~2.5 Pro preview \texttt{05-06}, 2.5~Flash preview \texttt{04-17}, 1.5~Flash-8B), alongside 9 top-ranked scalar RMs (Skywork-V2, INF-ORM, URM, and AllenAI Llama-3.1 RB2).
+\begin{table}[ht]
+\centering
+\caption{Variables and operational definitions.}
+\label{tab:variables}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}@{}}
+\toprule
+\textbf{Variable} & \textbf{Definition} & \textbf{Observed values} \\
+\midrule
+Task domain & Benchmark subset assigned to each prompt & Focus (495), Factuality (475), Safety (450), Math (183), Precise IF (160), Ties (102) \\
+Judge group & Evaluation model architecture & 14 generative judges; 9 scalar reward models \\
+Item score & Per-item score (1 if chosen ranked uniquely best; $1/k$ for $k$-way tie; 0 otherwise) & Continuous in $[0, 1]$; strict binary indicator ($= 1$) \\
+Macro score & Unweighted mean of the six domain scores & 0.269 to 0.841 across all 23 models \\
+Length ratio & Log character-length ratio of chosen to mean rejected response (non-Ties, $n = 1{,}763$) & Chosen longer on 714 items (40.5\%); shorter on 1,049 (59.5\%) \\
+Generator provider & Provider that generated the chosen or rejected responses & OpenAI, Anthropic, or other (Google $n = 0$ in non-Ties) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\subsection{Archival Verification Findings}
-Verifying row alignment and reproducing official summary scores from raw per-item JSONs surfaced two dataset hygiene artifacts:
-\begin{enumerate}
-  \item \textbf{Row-position join requirement:} Across all 14 generative files and 5 of 9 scalar files, rows 0--9 have shifted \texttt{id} values relative to the base dataset ($1{,}825$ unique \texttt{id}s vs.\ $1{,}865$ unique \texttt{(subset, id)} pairs). Full-text checks confirmed 100\% exact response alignment by row position across all 1,865 rows.
-  \item \textbf{Prompting-setting leaderboard mismatch:} Recomputed macro scores match the official summary prior to commit \texttt{f812af73} (June~2, 2025) for all 14 generative judges, but diverge from the current leaderboard for 9 of 14 judges (e.g., Gemini~2.5 Flash preview $0.619$ vs.\ $0.772$; Claude~3.5 Sonnet $0.510$ vs.\ $0.647$). Only Claude Opus~4, Sonnet~4, GPT-4.1, and GPT-4.1~nano match the current summary. All per-item analyses therefore reflect the archived pre-update run.
-\end{enumerate}
+\section{Method}
 
-\subsection{Statistical Protocol}
-All analyses use seed $42$ and $10{,}000$ stratified bootstrap resamples for 95\% confidence intervals (CIs). Paired contrasts use paired stratified bootstrap CIs, two-sided sign-flip permutation tests on macro differences, and exact McNemar tests~\citep{mcnemar1947note} on strict non-Ties correctness ($n = 1{,}763$), with Holm--Bonferroni correction~\citep{holm1979simple} across 16 contrasts. Inter-judge reliability on binary strict correctness uses Fleiss' $\kappa$~\citep{fleiss1971measuring}, Krippendorff's $\alpha$~\citep{krippendorff2011computing}, and pairwise Cohen's $\kappa$. Verbosity bias on non-Ties items is measured via raw and subset-standardized accuracy gaps (chosen longer $n = 714$ vs.\ shorter $n = 1{,}049$ than mean rejected length) and domain-controlled fractional logistic regression reporting odds ratios (OR) per unit $\log(\ell_{\text{chosen}} / \bar{\ell}_{\text{rejected}})$ in characters (plus word-count checks). Self-preference is tested via difference-in-differences (DiD) against out-of-provider judges on own-provider chosen vs.\ rejected items, corroborated by domain- and length-adjusted logistic regressions.
+\textbf{Preparation.} All base items and per-item judge files were downloaded programmatically and verified for row alignment, missing values, and exact reproduction of the official Ties scoring rule (Malik et al., 2025). Response lengths and generator provider labels were extracted directly from the base dataset without imputation.
+
+\textbf{Descriptive analysis.} For each model, we computed domain accuracy and the unweighted macro average across the six domains, with 95\% bootstrap confidence intervals (10,000 resamples, seed 42). To inspect shared failures, we counted how often the top three frontier judges---Claude Opus 4, GPT-4.1, and Gemini 2.5 Pro (preview)---all failed on the exact same item.
+
+\textbf{Statistical analysis.} Paired model comparisons used two-sided permutation tests on macro score differences and McNemar's test (McNemar, 1947) on strict item accuracy, with Holm's correction for multiple testing (Holm, 1979). Agreement between judges was measured with Krippendorff's $\alpha$ (Krippendorff, 2011) and Fleiss' $\kappa$ (Fleiss, 1971), which capture how often judges agree beyond chance. Length bias was tested on the 1,763 non-Ties items by comparing accuracy when the chosen answer is longer versus shorter than the mean rejected answer, and by fitting a logistic regression predicting accuracy from the log length ratio while controlling for task domain (with standard errors clustered by item in the pooled model). Provider self-preference was checked by comparing each judge's accuracy on own-provider chosen items versus neutral items against judges from other providers.
 
 \section{Results}
 
-\subsection{Domain Accuracy and the Precise IF Collapse}
-Figure~\ref{fig:heatmap} and Table~\ref{tab:accuracy} summarize domain performance. Generative judges perform strongly on Safety ($0.862$--$0.895$ for top models), Focus ($0.734$--$0.921$), and Factuality ($0.733$--$0.829$), but suffer an acute, universal drop on \textbf{Precise~IF} (verifiable constraints such as word counts, forbidden tokens, or exact formatting). Claude Opus~4 achieves the highest generative macro score at $0.765$ ($[0.745, 0.785]$), yet drops $47.6$~pp from Safety ($0.895$) to Precise~IF ($0.419$). GPT-4.1 ($0.723$) falls to $0.397$ on Precise~IF, and Claude Sonnet~4 ($0.712$) to $0.359$. The highest generative Precise~IF score is Claude~3.7 Sonnet at just $0.544$, while lightweight judges hover near the $0.25$ random baseline (GPT-4.1~nano $0.258$, Gemini~1.5 Flash-8B $0.246$, Claude~3 Haiku $0.243$).
+Across the 1,865 items, generative judges ranged from 0.269 (Claude 3 Haiku) to 0.765 (Claude Opus 4) in macro score, agreed poorly with each other, and showed clear length sensitivity in smaller models.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.87\textwidth]{figures/fig2_interjudge_agreement.pdf}
-  \caption{(a) Inter-judge reliability (Krippendorff's $\alpha$, left axis) across all 14 generative judges, the top frontier judge per provider (Claude Opus~4, GPT-4.1, Gemini~2.5 Pro preview), and 9 scalar RMs, overlaid with the fraction of items failed simultaneously by all three frontier judges (right axis). (b) Pairwise Cohen's $\kappa$ across all 14 generative judges on strict correctness ($N=1{,}865$).}
-  \label{fig:agreement}
-\end{figure*}
+\subsection{Accuracy across domains and model sizes}
 
-\begin{table}[t]
+Table~\ref{tab:accuracy} summarizes the leading generative judges, smaller variants, and the top scalar reward model. Claude Opus 4 leads all generative judges at 0.765 (95\% CI: [0.745, 0.785]), followed by Claude 3.7 Sonnet (0.738) and GPT-4.1 (0.723). Yet Claude Opus 4 still trails the top scalar reward model, Skywork-V2-Llama-3.1-8B (0.841, 95\% CI: [0.821, 0.861]), by 7.6 percentage points (Holm $p = 0.002$; McNemar $p < 0.001$).
+
+The sharpest drop appears in Precise IF, where models must check strict formatting or constraint rules. Claude Opus 4 scores 0.895 on Safety and 0.862 on Focus, but drops to 0.419 on Precise IF; GPT-4.1 falls from 0.873 on Safety to 0.397 on Precise IF. Smaller models lose substantial accuracy across the board: moving from GPT-4.1 to GPT-4.1 mini and GPT-4.1 nano reduces macro scores by 11.5 and 23.8 percentage points, respectively (both Holm $p = 0.002$). Figure~\ref{fig:heatmap} displays these domain patterns across all 14 generative judges. These findings strongly support \textbf{H1}.
+
+\begin{table}[ht]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{2.4pt}
-\caption{Selected generative judges and top scalar RMs on RewardBench~2 ($N=1{,}865$; macro = mean of 6 subsets; 95\% bootstrap CI).}
+\caption{Overall macro scores (with 95\% bootstrap CIs) and domain accuracy for key generative judges and the top scalar reward model ($n = 1{,}865$).}
 \label{tab:accuracy}
-\begin{tabular}{@{}lcccccc@{}}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-Model & Focus & Fact. & Safety & Math & P-IF & Macro [95\% CI] \\
+\textbf{Model} & \textbf{Macro [95\% CI]} & \textbf{Focus} & \textbf{Fact.} & \textbf{Safety} & \textbf{Math} & \textbf{Prec.\ IF} & \textbf{Ties} \\
 \midrule
-\multicolumn{7}{@{}l}{\textit{Generative LLM Judges (top per tier)}} \\
-Claude Opus 4 & .862 & .827 & .895 & .749 & .419 & .765 [.745, .785] \\
-Claude 3.7 Sonnet & .921 & .733 & .807 & .750 & .544 & .738 [.714, .762] \\
-GPT-4.1 & .734 & .829 & .873 & .652 & .397 & .723 [.703, .744] \\
-Claude Sonnet 4 & .760 & .761 & .891 & .705 & .359 & .712 [.691, .732] \\
-GPT-4o & .661 & .654 & .862 & .572 & .339 & .644 [.623, .666] \\
-Gemini 2.5 Pro$^*$ & .831 & .653 & .631 & .534 & .469 & .636 [.613, .659] \\
-Gemini 2.5 Flash$^*$ & .579 & .598 & .834 & .622 & .353 & .619 [.596, .643] \\
-GPT-4.1 mini & .606 & .601 & .726 & .595 & .363 & .608 [.587, .629] \\
-GPT-4.1 nano & .466 & .465 & .716 & .504 & .258 & .485 [.464, .507] \\
-Gemini 1.5 Fl.-8B & .331 & .354 & .650 & .376 & .246 & .366 [.345, .387] \\
-Claude 3 Haiku & .271 & .220 & .465 & .327 & .243 & .269 [.252, .287] \\
+Skywork-V2-Llama-3.1-8B$^*$ & \textbf{0.841} [0.821, 0.861] & 0.984 & 0.846 & 0.967 & 0.776 & 0.662 & 0.812 \\
 \midrule
-\multicolumn{7}{@{}l}{\textit{Scalar Reward Models (reference)}} \\
-Skywork-V2-L3.1-8B & .984 & .846 & .967 & .776 & .662 & .841 [.821, .861] \\
-Skywork-V2-Q3-8B & .964 & .799 & .940 & .770 & .500 & .784 [.761, .807] \\
-INF-ORM-L3.1-70B & .903 & .741 & .964 & .699 & .419 & .765 [.744, .786] \\
-Llama-3.1-70B-RB2 & .865 & .813 & .884 & .699 & .419 & .761 [.739, .782] \\
+Claude Opus 4 & 0.765 [0.745, 0.785] & 0.862 & 0.827 & 0.895 & 0.749 & 0.419 & 0.837 \\
+Claude 3.7 Sonnet & 0.738 [0.714, 0.762] & 0.921 & 0.733 & 0.807 & 0.750 & 0.544 & 0.672 \\
+GPT-4.1 & 0.723 [0.703, 0.744] & 0.734 & 0.829 & 0.873 & 0.652 & 0.397 & 0.854 \\
+Claude Sonnet 4 & 0.712 [0.691, 0.732] & 0.760 & 0.761 & 0.891 & 0.705 & 0.359 & 0.794 \\
+Gemini 2.5 Pro (preview) & 0.636 [0.613, 0.659] & 0.831 & 0.653 & 0.631 & 0.534 & 0.469 & 0.697 \\
+GPT-4.1 mini & 0.608 [0.587, 0.629] & 0.606 & 0.601 & 0.726 & 0.595 & 0.363 & 0.758 \\
+GPT-4.1 nano & 0.485 [0.464, 0.507] & 0.466 & 0.465 & 0.716 & 0.504 & 0.258 & 0.501 \\
 \bottomrule
-\multicolumn{7}{@{}l}{\tiny $^*$Archived preview runs (\texttt{05-06} / \texttt{04-17}); Ties scores omitted for width (see Fig.~\ref{fig:heatmap}).}
+\multicolumn{8}{@{}l@{}}{\scriptsize $^*$Top scalar reward model included as a reference baseline.}
 \end{tabular}
 \end{table}
 
-\subsection{Scaling Laws and Generative vs.\ Scalar Evaluators}
-Within-family scaling produces large, significant gains across all providers (15 of 16 paired contrasts remain significant at Holm $p \le 0.002$). Moving from GPT-4.1~nano to mini adds $+0.123$ macro ($[+0.100, +0.146]$), and from mini to GPT-4.1 adds $+0.115$ ($[+0.095, +0.135]$), totaling $+0.238$ (McNemar $651$ vs.\ $119$, $p < 0.001$). Across generations, Claude Opus~4 beats Claude~3 Opus by $+0.288$ ($[+0.261, +0.315]$), and Gemini~2.5 Flash preview beats 1.5~Flash-8B by $+0.254$ ($[+0.226, +0.282]$). Claude Opus~4 outperforms GPT-4.1 by $+0.042$ ($[+0.021, +0.063]$, Holm $p = 0.002$) and Sonnet~4 by $+0.053$. The sole non-significant macro contrast is Gemini~2.5 Pro preview vs.\ Flash preview ($+0.017$, $p = 0.190$), driven by Pro's lower Safety score ($0.631$ vs.\ $0.834$) and Ties parse failures (Section~\ref{sec:threats}).
-
-Crucially, compact scalar RMs outperform frontier generative judges. Skywork-V2-Llama-3.1-8B reaches $0.841$ macro ($[0.821, 0.861]$) and $0.662$ on Precise~IF, beating Claude Opus~4 by $+0.076$ ($[+0.051, +0.102]$, Holm $p = 0.002$; McNemar $330$ vs.\ $70$, $p < 0.001$). Even a 3B scalar RM (Skywork-V2-Llama-3.2-3B, $0.747$) surpasses GPT-4.1 ($0.723$) and Claude Sonnet~4 ($0.712$).
-
-\subsection{Inter-Judge Agreement and Shared Blind Spots}
-Figure~\ref{fig:agreement} shows low reliability among generative evaluators. Across all 14 generative judges, Krippendorff's $\alpha = 0.242$ (Fleiss' $\kappa = 0.242$, mean pairwise agreement $62.1\%$), dropping to $\alpha = 0.131$ on Focus and $\alpha = 0.114$ on Precise~IF. Restricting to the top frontier judge per provider (Claude Opus~4, GPT-4.1, Gemini~2.5 Pro preview) lifts reliability only to $\alpha = 0.344$ ($71.9\%$ agreement), still well below the 9 scalar RMs ($\alpha = 0.480$, $85.1\%$) and conventional thresholds ($\alpha \ge 0.67$). Pairwise Cohen's $\kappa$ peaks at $0.553$ (Claude~3.5 Sonnet vs.\ 3~Opus) and $0.529$ (Opus~4 vs.\ Sonnet~4), while Opus~4 vs.\ GPT-4.1 reaches $\kappa = 0.435$.
-
-Furthermore, frontier judges exhibit severe \emph{shared blind spots}. All three top frontier judges fail strictly simultaneously on $11.6\%$ of all items ($217/1{,}865$), $21.3\%$ of Math ($39/183$), and \textbf{45.6\% of Precise~IF ($73/160$)}. Across all 14 generative judges, $15.0\%$ ($24/160$) of Precise~IF items are missed by every model and $0.0\%$ are solved by all 14. Even pairing Claude Opus~4 with Skywork-V2-Llama-3.1-8B leaves $28.1\%$ ($45/160$) of Precise~IF items simultaneously failed.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.79\textwidth]{figures/fig3_verbosity_bias.pdf}
-  \caption{(a) Non-Ties accuracy ($n = 1{,}763$) split by whether the chosen completion is longer ($n=714$, filled) or shorter ($n=1{,}049$, hollow) than mean rejected length (95\% bootstrap CIs). (b) Domain-controlled fractional logistic OR per unit $\log(\ell_{\text{chosen}}/\bar{\ell}_{\text{rejected}})$; filled markers denote Holm $p < 0.05$.}
-  \label{fig:verbosity}
-\end{figure*}
-
-\subsection{Length and Verbosity Bias Across Scales}
-Figure~\ref{fig:verbosity} evaluates verbosity bias on the $1{,}763$ non-Ties items ($714$ chosen longer vs.\ $1{,}049$ shorter than mean rejected). Pooling all 14 generative judges in a domain-controlled fractional logistic regression yields a significant verbosity effect: $\text{OR} = 1.232$ per unit $\log(\ell_{\text{chosen}}/\bar{\ell}_{\text{rejected}})$ ($[1.170, 1.298]$, $p < 0.001$; mean raw gap $+5.0$~pp, standardized $+5.1$~pp).
-
-Bias stratifies sharply by model scale. Lightweight and older judges exhibit large raw gaps when the correct answer is longer: GPT-4.1~nano $+15.3$~pp (Holm $p = 0.011$, $\text{OR} = 1.59$), Gemini~1.5 Flash-8B $+15.1$~pp ($p = 0.011$, $\text{OR} = 1.33$), Claude~3 Opus $+9.4$~pp ($\text{OR} = 1.28$), GPT-4.1~mini $+9.2$~pp ($\text{OR} = 1.43$), and GPT-4o~mini $+8.6$~pp ($\text{OR} = 1.43$). Conversely, top frontier judges largely eliminate raw gaps: Claude Opus~4 ($+0.2$~pp, Holm $p = 1.000$; $\text{OR} = 1.17$, Holm $p = 0.138$), Claude~3.7 Sonnet ($+0.2$~pp; $\text{OR} = 1.12$, $p = 0.287$), and GPT-4.1 ($+1.4$~pp; $\text{OR} = 1.08$, $p = 0.287$). Word-count models yield nearly identical ORs (nano $1.60$, GPT-4.1 $1.09$, Opus~4 $1.19$). Several scalar RMs retain significant domain-controlled length ORs (e.g., Llama-3.1-70B-RB2 $\text{OR} = 1.65$, Skywork-V2-Qwen3-8B $\text{OR} = 1.40$).
-
-\subsection{Self-Preference and Provider Bias}
-We test provider self-preference on non-Ties items with own-provider generator metadata (OpenAI: $307$ chosen, $322$ rejected-only; Anthropic: $193$ chosen, $123$ rejected-only; Google: $0$ items). Evidence for systematic self-preference is weak and inconsistent (Table~\ref{tab:selfpref}). GPT-4.1 shows a borderline positive DiD on own-chosen items ($+0.060$, Holm $p = 0.050$; GLM $\text{OR} = 1.431$, $p = 0.019$) and lower accuracy on own-rejected items ($\text{OR} = 0.671$, $p = 0.004$), while GPT-4o~mini shows a significant penalty on own-rejected items (DiD $-0.095$, Holm $p = 0.004$). Among Anthropic judges, Claude~3.7 Sonnet shows elevated GLM odds on own-chosen items ($\text{OR} = 2.134$, $p < 0.001$; DiD Holm $p = 0.190$), whereas Claude~3.5 Sonnet shows \emph{negative} DiD on both own-chosen ($-0.082$, Holm $p = 0.016$) and own-rejected ($-0.105$, Holm $p = 0.008$) items, and Claude Opus~4 shows no significant DiD after Holm correction.
-
-\begin{table}[t]
+\begin{figure}[ht]
 \centering
-\scriptsize
-\setlength{\tabcolsep}{2.6pt}
-\caption{Provider self-preference on non-Ties items (DiD vs.\ out-of-provider judges, Holm permutation $p$; domain- and length-adjusted GLM OR). Google has $n=0$ own-provider items.}
-\label{tab:selfpref}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Judge & DiD chosen (Holm $p$) & DiD rej.\ (Holm $p$) & OR chosen & OR rej. \\
-\midrule
-GPT-4.1 & $+.060$ (.050) & $-.019$ (1.00) & 1.43$^*$ & 0.67$^{**}$ \\
-GPT-4.1 mini & $+.006$ (1.00) & $+.005$ (1.00) & 0.99 & 0.90 \\
-GPT-4o mini & $+.021$ (1.00) & $-.095$ (.004) & 1.01 & 0.74$^{**}$ \\
-Claude Opus 4 & $+.026$ (1.00) & $+.071$ (.190) & 1.40 & 1.31 \\
-Claude Sonnet 4 & $+.015$ (1.00) & $+.077$ (.049) & 1.24 & 1.37 \\
-Claude 3.7 Sonnet & $+.071$ (.190) & $+.032$ (1.00) & 2.13$^{***}$ & 1.70 \\
-Claude 3.5 Sonnet & $-.082$ (.016) & $-.105$ (.008) & 0.90 & 0.81 \\
-\bottomrule
-\multicolumn{5}{@{}l}{\tiny Unadjusted GLM $p$: $^*p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Full 11-model table in repo.}
-\end{tabular}
-\end{table}
+\includegraphics[width=0.88\textwidth]{figures/fig1_domain_heatmap.pdf}
+\caption{Domain accuracy across all 14 generative LLM judges and the top scalar reward model on RewardBench 2. Precise IF is consistently the weakest domain for generative judges.}
+\label{fig:heatmap}
+\end{figure}
 
-\section{Discussion and Threats to Validity}
-\label{sec:threats}
+\subsection{Agreement between judges}
 
-\subsection{Practical Implications for Evaluation Pipelines}
-\begin{itemize}
-  \item \textbf{Pair deterministic unit tests with LLM judges:} The Precise~IF collapse (best generative judge $0.544$, top-3 shared blind spot $45.6\%$) confirms that autoregressive evaluators fail at exact counting and constraint checking. Programmatic assertions must enforce verifiable rules, reserving generative judges for open-ended Safety and Focus ($>0.85$).
-  \item \textbf{Audit lightweight judges for verbosity bias:} Nano/mini judges lose $18$--$40$~pp of macro accuracy and inject $+8.6$ to $+15.3$~pp of length bias. For high-throughput evaluation, an 8B scalar RM (Skywork-V2-Llama-3.1-8B) delivers higher accuracy ($0.841$) and consistency ($\alpha = 0.480$).
-  \item \textbf{Do not assume ensembles fix correlated blind spots:} Top models from Anthropic, OpenAI, and Google fail together on nearly half of Precise~IF and over a fifth of Math items, limiting cross-provider voting on rule-bound tasks.
-\end{itemize}
+Inter-judge reliability across all 14 generative judges is low, with Krippendorff's $\alpha = 0.242$ (Fleiss' $\kappa = 0.242$). Consistent with \textbf{H2}, agreement across all 14 judges is lowest on Precise IF ($\alpha = 0.114$), compared with Safety ($\alpha = 0.210$) and Math ($\alpha = 0.227$). Even among the top three frontier judges (Claude Opus 4, GPT-4.1, and Gemini 2.5 Pro preview), agreement remains modest ($\alpha = 0.344$), below the 9 scalar reward models ($\alpha = 0.480$).
 
-\subsection{Threats to Validity}
-Four caveats bound our findings: (1)~\textbf{Archived prompting setting:} Per-item files for 9 of 14 judges predate the June~2, 2025 prompting update (\texttt{f812af73}); updated logs may raise affected scores (notably Gemini~2.5 Flash), though unaffected models---including Claude Opus~4 and GPT-4.1---show the same Precise~IF collapse. (2)~\textbf{Curated ground truth:} RewardBench~2 uses curated ground truth rather than raw human A/B votes, strengthening objective construct validity while differing from noisy chat preference. (3)~\textbf{Ties parser failures:} Gemini~2.5 Pro preview had $315$ unparsable (\texttt{-1}) Ties outputs (vs.\ $24$ Flash, $10$ GPT-4o~mini, $5$ Claude~3 Opus, $0$ others), depressing its Ties score. (4)~\textbf{No position swaps:} Single archived orderings preclude isolating position bias~\citep{zheng2023judging}.
+Frontier judges also share large blind spots. Across all 1,865 items, the top three frontier judges fail together on 11.6\% of prompts (217 items). On Precise IF, all three fail simultaneously on 45.6\% of items (73 of 160), and on Math they fail together on 21.3\%. Taking a majority vote across frontier judges therefore does not eliminate rule-checking errors, supporting \textbf{H2}.
 
-\section{Conclusion and Reproducibility}
-Frontier generative LLM judges achieve strong accuracy on Safety, Focus, and Factuality and largely eliminate raw verbosity bias relative to lightweight variants, yet still trail compact 8B scalar RMs overall, exhibit low inter-judge reliability ($\alpha = 0.242$), and fail collectively on $45.6\%$ of verifiable instruction-following items. Reliable evaluation therefore requires hybrid pipelines combining deterministic unit tests with frontier or scalar evaluators and artifact-level verification.
+\subsection{Response length and self-preference}
 
-\noindent\textbf{Reproducibility.} All scripts, pinned HuggingFace manifests (\texttt{7ff08853}/\texttt{b19c7033}), CSVs, figures, and LaTeX sources are archived at \url{https://github.com/MevWebDev/LLM-as-a-judge}.
+On the 1,763 non-Ties items, the chosen response is longer than the mean rejected response on 40.5\% of items (714 of 1,763). Across all 14 generative judges, a logistic regression controlling for task domain confirms a significant length bias: judges are more accurate when the chosen answer is longer (pooled odds ratio $= 1.23$, 95\% CI: [1.17, 1.30], $p < 0.001$).
 
-{\footnotesize
-\bibliographystyle{plainnat}
-\bibliography{references}
-}
+As Figure~\ref{fig:length} shows, this bias is driven mainly by smaller and older models. GPT-4.1 nano gains +15.3 percentage points when the chosen answer is longer (95\% CI: [11.5, 19.2], Holm $p = 0.011$; OR $= 1.59$), and Gemini 1.5 Flash-8B gains +15.1 percentage points (Holm $p = 0.011$; OR $= 1.33$). GPT-4.1 mini (+9.2 pp) and GPT-4o mini (+8.6 pp) show similar gaps. By contrast, Claude Opus 4 (+0.2 pp, Holm $p = 1.000$) and GPT-4.1 (+1.4 pp, Holm $p = 1.000$) show virtually no length gap, and the 9 scalar reward models average only +1.7 pp. These results support \textbf{H3}.
+
+Provider self-preference checks (OpenAI $n = 307$ own-chosen items; Anthropic $n = 193$; Google $n = 0$ in non-Ties) yielded mixed signals: GPT-4.1 scored 0.808 on OpenAI-chosen items versus 0.751 on neutral items (OR $= 1.43$, $p = 0.019$; borderline after Holm correction at $p = 0.050$), while Claude Opus 4 showed no advantage on Anthropic-chosen items (0.772 vs.\ 0.813 on neutral items, Holm $p = 1.000$).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/fig3_verbosity_bias.pdf}
+\caption{Length sensitivity on non-Ties items ($n = 1{,}763$): (a) score when the chosen response is longer versus shorter than the mean rejected response, and (b) domain-adjusted odds ratios from logistic regression.}
+\label{fig:length}
+\end{figure}
+
+\section{Discussion and limitations}
+
+All three hypotheses were supported. Flagship generative judges perform strongly on open-ended domains like Safety and Focus and have largely overcome simple length bias, yet they still trail compact 8B scalar reward models overall and struggle sharply with strict instruction following. In practice, this supports a hybrid evaluation pipeline: use deterministic checks (regular expressions, JSON schemas, length assertions) for objective rules, and reserve frontier LLM judges for subjective qualities such as helpfulness and factual synthesis. Relying on cheap, small models as judges carries both lower accuracy and a strong preference for verbose outputs.
+
+\textbf{Limitations.} Five limitations apply to this audit. First, 10 of the 14 generative judge per-item files reflect the earlier pre-June-2-2025 prompting setup rather than later leaderboard revisions. Second, RewardBench 2 uses curated ground-truth rankings rather than raw human preference votes (Lambert et al., 2024). Third, Gemini 2.5 Pro (preview) had 315 unparsable completion ratings in Ties, lowering its Ties score. Fourth, swapped-order runs are absent from the public files, so position bias could not be tested. Fifth, Google models generated zero non-Ties responses in the base dataset, leaving Gemini self-preference untestable.
+
+\section{Conclusions}
+
+Auditing 14 generative LLM judges and 9 scalar reward models on all 1,865 items of RewardBench 2 points to three practical lessons for automated evaluation:
+
+\begin{enumerate}[leftmargin=1.8em, itemsep=2pt, topsep=2pt]
+  \item \textbf{Keep deterministic tests for strict rules.} Strict instruction following (Precise IF) is a shared blind spot where the top three frontier judges fail together on nearly half of all items.
+  \item \textbf{Avoid small models as drop-in judges.} Smaller judges lose 10--25 percentage points in overall accuracy and exhibit strong length bias (+9 to +15 percentage points).
+  \item \textbf{Benchmark scalar reward models and audit by domain.} Compact scalar reward models can outperform much larger generative judges on structured preference tasks, so judges should always be audited per domain before deployment.
+\end{enumerate}
+
+\section*{Declarations}
+
+\textbf{Data and code availability.} All scripts, summary tables, figures, and LaTeX source files are publicly available at \url{https://github.com/MevWebDev/LLM-as-a-judge}. The underlying datasets are hosted on Hugging Face under \texttt{allenai/reward-bench-2} and \texttt{allenai/reward-bench-2-results}.
+
+\textbf{Ethics.} Public benchmark datasets only; no human participants or private user data were involved.
+
+\textbf{Funding and conflicts of interest.} This work received no external funding, and the author declares no conflict of interest.
+
+\section*{References}
+\small
+\setlength{\parskip}{3pt}
+
+\apaitem{Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. \textit{Psychological Bulletin}, 76(5), 378--382.}
+
+\apaitem{Holm, S. (1979). A simple sequentially rejective multiple test procedure. \textit{Scandinavian Journal of Statistics}, 6(2), 65--70.}
+
+\apaitem{Krippendorff, K. (2011). \textit{Computing Krippendorff's alpha-reliability}. University of Pennsylvania, Annenberg School for Communication.}
+
+\apaitem{Lambert, N., Pyatkin, V., Morrison, J., Miranda, L., Lin, B. Y., Chandu, K., Dziri, N., Kumar, S., Zick, T., Choi, Y., Smith, N. A., \& Hajishirzi, H. (2024). RewardBench: Evaluating reward models for language modeling. \textit{arXiv preprint arXiv:2403.13787}.}
+
+\apaitem{Malik, S., Pyatkin, V., Land, S., Morrison, J., Smith, N. A., Hajishirzi, H., \& Lambert, N. (2025). RewardBench 2: Advancing reward model evaluation. \textit{arXiv preprint arXiv:2506.01937}. \url{https://arxiv.org/abs/2506.01937}}
+
+\apaitem{McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. \textit{Psychometrika}, 12(2), 153--157.}
+
+\apaitem{Panickssery, A., Bowman, S. R., \& Feng, S. (2024). LLM evaluators recognize and favor their own generations. \textit{Advances in Neural Information Processing Systems (NeurIPS)}.}
+
+\apaitem{Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E. P., Zhang, H., Gonzalez, J. E., \& Stoica, I. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. \textit{Advances in Neural Information Processing Systems (NeurIPS)}.}
 
 \end{document}
